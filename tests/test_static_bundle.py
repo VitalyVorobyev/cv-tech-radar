@@ -320,7 +320,9 @@ def test_build_static_bundle_writes_ecosystem_files(db_engine, app_config, tmp_p
 
     target = tmp_path / "bundle"
     with session_scope(db_engine) as session:
-        build_static_bundle(target, session=session, config=app_config, weeks=4)
+        # Pin the bundle's clock to the fixture's: the events file is a window
+        # ending at `now`, so the wall clock would age these events out.
+        build_static_bundle(target, session=session, config=app_config, weeks=4, now=now)
 
     eco_board = json.loads((target / "ecosystem-board.json").read_text())
     assert [a["key"] for a in eco_board["rings"]["Use"]] == ["opencv"]
