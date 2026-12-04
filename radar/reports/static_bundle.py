@@ -368,8 +368,12 @@ def build_static_bundle(
     session: Session,
     config: AppConfig,
     weeks: int = 26,
+    now: datetime | None = None,
 ) -> dict[str, Path]:
     """Write the static bundle to ``target_dir`` and return the file paths.
+
+    ``now`` anchors every time-relative window (timeline weeks, the ecosystem
+    events window) and ``generated_at``; it defaults to the wall clock.
 
     Layout::
 
@@ -387,7 +391,7 @@ def build_static_bundle(
     items_dir = ensure_dir(out_dir / "items")
     artifacts_dir = ensure_dir(out_dir / "ecosystem-artifacts")
 
-    now = utc_now()
+    now = now if now is not None else utc_now()
 
     rows = collect_board_rows(session, decided_since=None, include_ignore=False)
     board = _serialize_board(rows, now=now)
